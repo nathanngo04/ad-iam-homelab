@@ -433,3 +433,27 @@
 ![Help desk reset success](Screenshots/84-helpdesk-reset-success.png)
 
 ![Help desk reset admin denied](Screenshots/85-helpdesk-reset-admin-denied.png)
+
+## Step 44: Bulk onboarding from a CSV
+- **What I did:** Listed managers with Get-ADUser, built new-hires.csv (4 hires), onboarded one by hand in ADUC (about 2-3 minutes), then wrote bulk-onboard.ps1 to read the CSV, check each row (account exists? manager valid?), and create the rest with title, department, manager, OU, and group.
+- **Why it matters:** Bulk provisioning automation with input validation. The script skips existing accounts and flags invalid managers, so it is safe to rerun (idempotent).
+- **Issues and how I fixed them:**
+  - Import-Csv failed because the file was saved as new-hires.csv.txt (extensions hidden). Turned on file name extensions and renamed it.
+  - Found that Engineering has no manager, so new hires were kept in departments with managers.
+  - Known limitation: one shared temporary password; production would use unique random passwords.
+
+![Managers list](Screenshots/86-managers-list.png)
+
+![New hires CSV](Screenshots/87-new-hires-csv.png)
+
+![Olivia manual onboarding](Screenshots/88-olivia-manual-organization.png)
+
+![Import-Csv preview](Screenshots/89-import-csv-preview.png)
+
+![Pre-flight check](Screenshots/90-preflight-check.png)
+
+![Bulk onboard results](Screenshots/92-bulk-onboard-results.png)
+
+![Bulk onboard verified](Screenshots/93-bulk-onboard-verified.png)
+
+![Rerun skips all](Screenshots/94-bulk-onboard-rerun-skips.png)

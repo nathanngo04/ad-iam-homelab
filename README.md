@@ -457,3 +457,12 @@
 ![Bulk onboard verified](Screenshots/93-bulk-onboard-verified.png)
 
 ![Rerun skips all](Screenshots/94-bulk-onboard-rerun-skips.png)
+
+## Step 45: Reusable offboarding script
+- **What I did:** Turned leaver.ps1 into offboard.ps1, which takes the user as a parameter (-User). It checks the account exists, logs the user's groups to offboard-log.txt, disables the account, sets a dated description, removes all groups, and moves it to DisabledUsers. Tested with a fake name (stopped with an error, nothing changed) and offboarded noah.bennett.
+- **Why it matters:** One script offboards any user consistently. Input validation prevents mistakes, and the log creates an audit trail of removed access (recorded before removal).
+- **Issues and how I fixed them:** The first test printed nothing because the script was not saved yet. Saved with Ctrl + S and reran.
+
+![Offboard script tests](Screenshots/95-offboard-script-tests.png)
+
+![Offboard audit log](Screenshots/96-offboard-log.png)

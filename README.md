@@ -466,3 +466,14 @@
 ![Offboard script tests](Screenshots/95-offboard-script-tests.png)
 
 ![Offboard audit log](Screenshots/96-offboard-log.png)
+
+## Step 46: Stale account report
+- **What I did:** Checked lastLogon vs. lastLogonTimestamp by hand in the Attribute Editor (they differed by about 13 minutes; lastLogonTimestamp replicates but can lag up to about 14 days). Wrote stale-accounts.ps1 to find enabled employee accounts with no sign-in in 30 days or never, skipping accounts newer than 14 days, and export the results to CSV. Found 8 accounts that were created and never used.
+- **Why it matters:** Stale accounts are a common attack path. The report supports access reviews: send it to managers to confirm, then offboard confirmed accounts with offboard.ps1.
+- **Issues and how I fixed them:** None. Added a 14-day grace period so brand-new accounts are not false positives.
+
+![Maria last logon attributes](Screenshots/97-maria-lastlogon.png)
+
+![Stale accounts report](Screenshots/98-stale-accounts-report.png)
+
+![Stale accounts CSV export](Screenshots/99-stale-accounts-csv.png)

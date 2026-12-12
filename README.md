@@ -488,3 +488,20 @@
 ![Audit policy GPO](Screenshots/101-audit-policy-gpo.png)
 
 ![Audit policy after](Screenshots/102-auditpol-after.png)
+
+## Step 48: Generated and investigated audit events
+- **What I did:** Created a test user (audit.test), added it to SG-HR, and changed its title, then found each event in Event Viewer: 4720 (user created), 4728 (added to group). No 5136 appeared for the title change, so I added an auditing entry (SACL) on the Users OU for Everyone, Write all properties, on Descendant User objects. After that, 5136 recorded the attribute, old value, and new value. Triggered a lockout with 11 bad passwords (4740) and pulled a full timeline with Get-WinEvent. Offboarded the test account with offboard.ps1.
+- **Why it matters:** Each event shows who, what, and when, which is the evidence trail for investigations. Directory Service Changes auditing needs both the GPO and a SACL on the objects. Key IAM event IDs: 4720, 4728, 4740, 5136.
+- **Issues and how I fixed them:**
+  - No 5136 for the title change: the GPO alone was not enough. Added a SACL on the Users OU.
+  - First SACL entry applied to "Descendant account objects" instead of "Descendant User objects." Edited it to User objects.
+
+![Event 4720 user created](Screenshots/103-event-4720-user-created.png)
+
+![Event 4728 group add](Screenshots/104-event-4728-group-add.png)
+
+![Users OU auditing entry](Screenshots/105-users-ou-sacl.png)
+
+![Event 5136 title change](Screenshots/106-event-5136-title-change.png)
+
+![Get-WinEvent timeline](Screenshots/107-get-winevent-results.png)

@@ -505,3 +505,32 @@
 ![Event 5136 title change](Screenshots/106-event-5136-title-change.png)
 
 ![Get-WinEvent timeline](Screenshots/107-get-winevent-results.png)
+
+## Step 49: PingCastle AD security assessment
+- **What I did:** Downloaded PingCastle Community Edition 4.1.2.0 from the official Netwrix source and verified its digital signature (Netwrix Corporation, Sectigo countersigned). Ran a privileged healthcheck on sonderenergy.internal: Domain Risk 60/100, driven by Privileged Accounts (60). Fixed four findings: enabled the AD Recycle Bin, set "Account is sensitive and cannot be delegated" on Administrator, emptied Schema Admins, and protected the Domain Controllers OU from accidental deletion. Rescanned: Privileged Accounts 60 to 20, Domain Risk 60 to 50 (Anomalies is now the highest category).
+- **Why it matters:** PingCastle maps AD misconfigurations to a risk score with fix guidance. Remediation was prioritized by score impact, then verified with a rescan.
+- **Known findings (not fixed yet):**
+  - Built-in Administrator used daily. Fix: create a named admin account and reserve Administrator for emergencies.
+  - Anomalies (50): Backup, Pass-the-credential, and Audit findings.
+  - Stale Objects (41): old authentication protocols.
+- **Issues and how I fixed them:**
+  - Netwrix rejected a personal Gmail address for the download. Used my university email.
+  - In a real environment, I would run PingCastle from an admin workstation, not a domain controller. Reports are kept private because they map the domain's weaknesses.
+
+![PingCastle signature](Screenshots/108-pingcastle-signature.png)
+
+![PingCastle scan complete](Screenshots/109-pingcastle-scan-complete.png)
+
+![PingCastle scores before](Screenshots/110-pingcastle-scores.png)
+
+![Privileged account findings](Screenshots/111-pingcastle-privileged-findings.png)
+
+![Recycle Bin enabled](Screenshots/112-recycle-bin-enabled.png)
+
+![Administrator sensitive flag](Screenshots/113-admin-sensitive-flag.png)
+
+![Schema Admins empty](Screenshots/114-schema-admins-empty.png)
+
+![Domain Controllers OU protected](Screenshots/115-dc-ou-protected.png)
+
+![PingCastle scores after fixes](Screenshots/116-pingcastle-after-fixes.png)

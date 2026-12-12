@@ -477,3 +477,14 @@
 ![Stale accounts report](Screenshots/98-stale-accounts-report.png)
 
 ![Stale accounts CSV export](Screenshots/99-stale-accounts-csv.png)
+
+## Step 47: Enabled audit logging with Group Policy
+- **What I did:** Checked the default audit policy with auditpol. Server 2025 logged successful account and group changes, but not failed attempts, and Directory Service Changes was off. Created a DC Audit Policy GPO linked to the Domain Controllers OU, set six Advanced Audit Policy subcategories to Success and Failure (Credential Validation, User Account Management, Security Group Management, Directory Service Changes, Logon, Account Lockout), applied it with gpupdate /force, and verified with auditpol.
+- **Why it matters:** Audit logs are the evidence trail for investigations. Failure auditing records blocked attempts, which are often early warning signs of probing or privilege escalation. A dedicated GPO keeps the change documented and easy to roll back.
+- **Issues and how I fixed them:** None.
+
+![Audit policy before](Screenshots/100-auditpol-before.png)
+
+![Audit policy GPO](Screenshots/101-audit-policy-gpo.png)
+
+![Audit policy after](Screenshots/102-auditpol-after.png)

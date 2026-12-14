@@ -546,7 +546,7 @@
 - **Why it matters:** .internal is a reserved, non-routable domain that can't be verified in Entra. Without a routable suffix, synced users would get a different cloud sign-in name than their AD name. The sync account uses least privilege (Hybrid Identity Administrator, not Global Administrator). The script is safe to rerun, and the pre-Windows 2000 logon (SONDERENERGY\username) is unchanged, so on-prem sign-in is not affected.
 - **Issues and how I fixed them:**
   - First UPN suffix entry had a typo (on.microsoft.com). Removed it and re-added the correct suffix.
-  - Tenant rename to "Sonder Energy Services" did not save (cosmetic only; does not affect sync). Will retry after MFA setup.
+  - Tenant rename to "Sonder Energy Services" did not show right away. It applied on its own later (propagation delay, no fix needed).  
   - DC01 showed a black screen after the update restart. The VM was running fine; reconnected the Hyper-V viewer and signed in.
 
 ![DC01 up to date](Screenshots/117-dc01-up-to-date.png)
@@ -562,3 +562,40 @@
 ![Bulk UPN update](Screenshots/122-upn-bulk-update.png)
 
 ![UPN verification](Screenshots/123-upn-verify.png)
+
+## Step 51: Installed Microsoft Entra Connect Sync
+- **What I did:** Signed in as syncadmin and registered Microsoft Authenticator for MFA (Multi-Factor Authentication). Downloaded Entra Connect Sync from the Entra admin center (its only official source now) and verified the digital signature (Microsoft Corporation). Ran a custom install instead of Express: password hash synchronization, syncadmin for the Entra connection, and a new limited AD connector account created with Administrator credentials that were used once and not stored. Limited sync to the SonderEnergy Users and Groups OUs. The first sync brought 13 users into Entra with on-premises sync enabled, UPNs matching AD exactly, and group memberships included.
+- **Why it matters:** Users now have one identity for on-prem and cloud. OU filtering keeps the built-in Administrator, service accounts, and disabled users out of the cloud (least privilege, smaller attack surface). The export deletion threshold (500) stops a sync from mass-deleting cloud accounts by mistake, and the mS-DS-ConsistencyGuid source anchor permanently links each AD user to its cloud account.
+- **Issues and how I fixed them:**
+  - The wizard listed the onmicrosoft suffix as "Not Added." Continued with the override box checked, then confirmed after the first sync that UPNs matched AD (the label was cosmetic).
+  - Chose "No, this app only" at sign-in so the domain controller was not registered as a device in Entra.
+  - The wizard recommends a TPM (Trusted Platform Module) on the sync server. Noted it but did not configure it in the lab VM.
+
+![Connect Sync not installed](Screenshots/124-connect-sync-not-installed.png)
+
+![Installer signature verified](Screenshots/125-entra-connect-signature.png)
+
+![AD directory connected](Screenshots/126-connect-directories.png)
+
+![Entra sign-in configuration](Screenshots/127-entra-signin-config.png)
+
+![OU filtering](Screenshots/128-ou-filtering.png)
+
+![Ready to configure](Screenshots/129-ready-to-configure.png)
+
+![Configuration complete](Screenshots/130-configuration-complete.png)
+
+![Synced users in Entra](Screenshots/131-synced-users.png)
+
+![Maria synced profile](Screenshots/132-maria-synced-profile.png)
+
+## Step 52: Disable-in-AD test
+- **What I did:** Disabled Ryan Brooks in AD. Checked the sync schedule with Get-ADSyncScheduler (automatic delta sync every 30 minutes), then forced a delta sync with Start-ADSyncSyncCycle. Ryan's Entra account showed Disabled within about a minute. Re-enabled him and synced again to restore the lab.
+- **Why it matters:** Offboarding in AD now carries to the cloud automatically. Without sync, a disabled AD user could still reach email and cloud apps from anywhere. Disabling only blocks new sign-ins, so a real offboarding should also revoke sessions to end existing ones.
+- **Issues and how I fixed them:** None.
+
+![Ryan disabled in AD](Screenshots/133-ryan-disabled-ad.png)
+
+![Forced delta sync](Screenshots/134-force-delta-sync.png)
+
+![Ryan disabled in Entra](Screenshots/135-ryan-disabled-entra.png)

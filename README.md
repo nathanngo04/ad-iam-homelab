@@ -434,6 +434,8 @@
 
 ![Help desk reset admin denied](Screenshots/85-helpdesk-reset-admin-denied.png)
 
+## Session 7: PowerShell automation
+
 ## Step 44: Bulk onboarding from a CSV
 - **What I did:** Listed managers with Get-ADUser, built new-hires.csv (4 hires), onboarded one by hand in ADUC (about 2-3 minutes), then wrote bulk-onboard.ps1 to read the CSV, check each row (account exists? manager valid?), and create the rest with title, department, manager, OU, and group.
 - **Why it matters:** Bulk provisioning automation with input validation. The script skips existing accounts and flags invalid managers, so it is safe to rerun (idempotent).
@@ -477,6 +479,8 @@
 ![Stale accounts report](Screenshots/98-stale-accounts-report.png)
 
 ![Stale accounts CSV export](Screenshots/99-stale-accounts-csv.png)
+
+## Session 8: Auditing and security assessment
 
 ## Step 47: Enabled audit logging with Group Policy
 - **What I did:** Checked the default audit policy with auditpol. Server 2025 logged successful account and group changes, but not failed attempts, and Directory Service Changes was off. Created a DC Audit Policy GPO linked to the Domain Controllers OU, set six Advanced Audit Policy subcategories to Success and Failure (Credential Validation, User Account Management, Security Group Management, Directory Service Changes, Logon, Account Lockout), applied it with gpupdate /force, and verified with auditpol.
@@ -534,6 +538,8 @@
 ![Domain Controllers OU protected](Screenshots/115-dc-ou-protected.png)
 
 ![PingCastle scores after fixes](Screenshots/116-pingcastle-after-fixes.png)
+
+## Session 9: Hybrid identity with Entra ID
 
 ## Step 50: Entra ID tenant and UPN suffix prep for hybrid sync
 - **What I did:** Fully patched DC01 before installing sync tooling. Created a free Azure account with an Entra ID Free tenant (primary domain nathanhuynh04gmail.onmicrosoft.com). Created a dedicated syncadmin cloud account with the Hybrid Identity Administrator role. Added nathanhuynh04gmail.onmicrosoft.com as an alternative UPN suffix in AD Domains and Trusts. Changed Maria Lopez's UPN by hand, then wrote update-upn.ps1 to update every user in the SonderEnergy Users OU (12 updated, 1 skipped because it was already done) and verified all 13 with Get-ADUser.

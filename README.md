@@ -534,3 +534,25 @@
 ![Domain Controllers OU protected](Screenshots/115-dc-ou-protected.png)
 
 ![PingCastle scores after fixes](Screenshots/116-pingcastle-after-fixes.png)
+
+## Step 50: Entra ID tenant and UPN suffix prep for hybrid sync
+- **What I did:** Fully patched DC01 before installing sync tooling. Created a free Azure account with an Entra ID Free tenant (primary domain nathanhuynh04gmail.onmicrosoft.com). Created a dedicated syncadmin cloud account with the Hybrid Identity Administrator role. Added nathanhuynh04gmail.onmicrosoft.com as an alternative UPN suffix in AD Domains and Trusts. Changed Maria Lopez's UPN by hand, then wrote update-upn.ps1 to update every user in the SonderEnergy Users OU (12 updated, 1 skipped because it was already done) and verified all 13 with Get-ADUser.
+- **Why it matters:** .internal is a reserved, non-routable domain that can't be verified in Entra. Without a routable suffix, synced users would get a different cloud sign-in name than their AD name. The sync account uses least privilege (Hybrid Identity Administrator, not Global Administrator). The script is safe to rerun, and the pre-Windows 2000 logon (SONDERENERGY\username) is unchanged, so on-prem sign-in is not affected.
+- **Issues and how I fixed them:**
+  - First UPN suffix entry had a typo (on.microsoft.com). Removed it and re-added the correct suffix.
+  - Tenant rename to "Sonder Energy Services" did not save (cosmetic only; does not affect sync). Will retry after MFA setup.
+  - DC01 showed a black screen after the update restart. The VM was running fine; reconnected the Hyper-V viewer and signed in.
+
+![DC01 up to date](Screenshots/117-dc01-up-to-date.png)
+
+![Entra tenant overview](Screenshots/118-entra-overview.png)
+
+![Sync admin role](Screenshots/119-syncadmin-role.png)
+
+![UPN suffix added](Screenshots/120-upn-suffix-added.png)
+
+![UPN changed manually](Screenshots/121-upn-changed-manual.png)
+
+![Bulk UPN update](Screenshots/122-upn-bulk-update.png)
+
+![UPN verification](Screenshots/123-upn-verify.png)

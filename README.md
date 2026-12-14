@@ -1,6 +1,50 @@
-# Lab 1: Active Directory / IAM (Identity and Access Management) Home Lab
+# Lab 1: Active Directory & Hybrid Identity Lab
 
 **Fictional company:** Sonder Energy Services (domain: `sonderenergy.internal`)
+
+## Overview
+A hands-on IAM (Identity and Access Management) lab built from scratch on Hyper-V. I deployed an Active Directory domain for a fictional energy company, automated the user lifecycle with PowerShell, hardened and audited the domain, and extended it to the cloud with Microsoft Entra ID hybrid sync. Every step was done manually first, then scripted, and documented below with screenshots.
+
+## Environment
+| Component | Details |
+| --- | --- |
+| DC01 | Windows Server 2025, domain controller, DNS, Entra Connect Sync (10.10.10.10) |
+| WS01 | Windows 11 Enterprise, domain-joined workstation (10.10.10.20) |
+| Network | Hyper-V internal switch with NAT (10.10.10.0/24) |
+| Cloud | Microsoft Entra ID Free tenant, hybrid sync with password hash synchronization |
+
+## What I built
+- **Directory design:** 13-OU (Organizational Unit) structure and 7 RBAC (Role-Based Access Control) security groups
+- **Provisioning automation:** PowerShell scripts for user creation, CSV-driven bulk onboarding with input validation, and safe reruns
+- **User lifecycle (JML: Joiner, Mover, Leaver):** onboarding, role changes, and offboarding with an audit log
+- **Least-privilege access:** department file shares with NTFS (New Technology File System) and share permissions, tested with a test account
+- **Delegation:** help desk password resets without admin rights
+- **Group Policy hardening:** password and lockout policy, workstation lock, and logon banner
+- **Access reviews:** stale account report (30-day inactivity, 14-day grace period)
+- **Auditing:** Advanced Audit Policy GPO (Group Policy Object) and a SACL (System Access Control List), with investigation of event IDs 4720, 4728, 4740, and 5136
+- **Security assessment:** PingCastle scan and remediation (Privileged Accounts score 60 to 20)
+- **Hybrid identity:** Entra Connect Sync with OU filtering, a least-privilege sync account with MFA (Multi-Factor Authentication), and a verified disable-in-AD test
+
+## Scripts
+| Script | Purpose |
+| --- | --- |
+| promote-dc01.ps1 | Promote DC01 to a domain controller |
+| create-ous.ps1 | Build the OU structure |
+| create-users.ps1 | Provision employees and managers |
+| create-groups.ps1 | Create and populate RBAC groups |
+| create-shares.ps1 | Create department shares with least-privilege permissions |
+| joiner.ps1 / mover.ps1 / leaver.ps1 | JML lifecycle workflows |
+| bulk-onboard.ps1 + new-hires.csv | CSV-driven bulk onboarding |
+| offboard.ps1 | Reusable offboarding with an audit log |
+| stale-accounts.ps1 | Stale account report exported to CSV |
+| update-upn.ps1 | Switch users to a cloud-routable UPN suffix |
+
+## Known findings and next steps
+- Built-in Administrator is used daily. Next: create a named admin account and keep Administrator for emergencies.
+- Remaining PingCastle findings: Anomalies (50) and Stale Objects (41).
+- Lab 2 covers access management (SSO, Conditional Access, SCIM). Lab 3 covers governance and privileged access (PIM, access reviews, LAPS).
+
+---
 
 ## Session 1: Hyper-V setup and Windows Server install
 
